@@ -1,0 +1,36 @@
+# Sunset Dark: true black glass with pink, orange and teal accents
+
+foreground #F5F5F7
+background #000000
+selection_foreground none
+selection_background #4A2A3A
+cursor #FF6B9D
+cursor_text_color #000000
+url_color #6BA6FF
+
+active_border_color #FF6B9D
+inactive_border_color #2C2C2E
+bell_border_color #FFB86B
+
+tab_bar_background #000000
+active_tab_foreground #000000
+active_tab_background #FF6B9D
+inactive_tab_foreground #8E8E93
+inactive_tab_background #1C1C1E
+
+color0 #1C1C1E
+color8 #636366
+color1 #FF5F6D
+color9 #FF8A94
+color2 #5FD3A5
+color10 #86E3BF
+color3 #FFB86B
+color11 #FFCF94
+color4 #6BA6FF
+color12 #94C0FF
+color5 #FF6B9D
+color13 #FF94B8
+color6 #5FD3E8
+color14 #8CE3F2
+color7 #D1D1D6
+color15 #FFFFFF
