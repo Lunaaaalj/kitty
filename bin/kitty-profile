@@ -1,0 +1,69 @@
+#!/bin/sh
+# kitty-profile — switch kitty between the looks in ~/.config/kitty/profiles/
+#
+#   kitty-profile            list profiles (active one marked with *)
+#   kitty-profile list       same
+#   kitty-profile current    print the active profile name
+#   kitty-profile <name>     activate a profile and reload all open kitty windows
+#
+# A profile is a folder profiles/<name>/ holding:
+#   dark.conf       colors used when macOS is in dark mode
+#   light.conf      colors used in light mode (may be a symlink to dark.conf)
+#   overrides.conf  any other settings, applied after kitty.conf (may be empty)
+
+set -eu
+
+CONF_DIR="${KITTY_CONFIG_DIRECTORY:-$HOME/.config/kitty}"
+PROFILES="$CONF_DIR/profiles"
+
+current() {
+    link="$CONF_DIR/active-profile.conf"
+    [ -L "$link" ] || return 0
+    basename "$(dirname "$(readlink "$link")")"
+}
+
+list() {
+    active="$(current)"
+    for dir in "$PROFILES"/*/; do
+        name="$(basename "$dir")"
+        if [ "$name" = "$active" ]; then
+            echo "* $name"
+        else
+            echo "  $name"
+        fi
+    done
+}
+
+activate() {
+    name="$1"
+    dir="$PROFILES/$name"
+    if [ ! -d "$dir" ]; then
+        echo "kitty-profile: no profile named '$name'. Available:" >&2
+        list >&2
+        exit 1
+    fi
+    for f in dark.conf light.conf overrides.conf; do
+        if [ ! -e "$dir/$f" ]; then
+            echo "kitty-profile: profile '$name' is missing $f" >&2
+            exit 1
+        fi
+    done
+
+    # Relative links, so the config folder can be moved or cloned elsewhere.
+    ln -sfn "profiles/$name/dark.conf"      "$CONF_DIR/dark-theme.auto.conf"
+    ln -sfn "profiles/$name/light.conf"     "$CONF_DIR/light-theme.auto.conf"
+    ln -sfn "dark-theme.auto.conf"          "$CONF_DIR/no-preference-theme.auto.conf"
+    ln -sfn "profiles/$name/overrides.conf" "$CONF_DIR/active-profile.conf"
+
+    # SIGUSR1 makes every running kitty reload its config. Only processes
+    # named exactly "kitty" are signalled.
+    pkill -USR1 -x kitty 2>/dev/null || true
+    echo "kitty profile: $name"
+}
+
+case "${1:-list}" in
+    list)            list ;;
+    current)         current ;;
+    -h|--help|help)  sed -n '2,12s/^# \{0,1\}//p' "$0" ;;
+    *)               activate "$1" ;;
+esac
